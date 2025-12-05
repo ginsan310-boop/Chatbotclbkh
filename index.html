@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Guidance Chatbot - THCS Nguyễn Văn Trỗi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.herokuapp.com/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .chat-bubble { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-indicator {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .bot-avatar {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="gradient-bg text-white p-4 shadow-lg">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-2xl font-bold text-center mb-2">🤖 AI Career Guidance Chatbot</h1>
+            <p class="text-center text-sm opacity-90">Sản phẩm của CLB Khoa học - THCS Nguyễn Văn Trỗi, Bình Trưng, TP.HCM</p>
+            <p class="text-center text-xs opacity-80 mt-1">Ứng dụng AI - Phân tích tức thì theo Lý thuyết Holland</p>
+        </div>
+    </div>
+
+    <!-- Main Chat Container -->
+    <div class="max-w-4xl mx-auto p-4">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Chat Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-4 text-white">
+                <div class="flex items-center space-x-3">
+                    <div class="bot-avatar w-12 h-12 rounded-full flex items-center justify-center text-2xl">
+                        🤖
+                    </div>
+                    <div>
+                        <h3 class="font-semibold">AI Career Assistant</h3>
+                        <p class="text-sm opacity-90">Trợ lý hướng nghiệp thông minh</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatContainer" class="h-96 overflow-y-auto p-4 space-y-4">
+                <div class="chat-bubble flex items-start space-x-3">
+                    <div class="bot-avatar w-8 h-8 rounded-full flex items-center justify-center text-sm">🤖</div>
+                    <div class="bg-blue-100 rounded-2xl p-3 max-w-xs">
+                        <p class="text-sm">Xin chào! Tôi là AI Career Assistant. Tôi sẽ giúp bạn khám phá nghề nghiệp phù hợp thông qua 30 câu hỏi thú vị. Bạn sẵn sàng bắt đầu chưa? 😊</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div id="inputArea" class="border-t p-4">
+                <div class="flex space-x-2">
+                    <button onclick="startSurvey()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                        Bắt đầu khảo sát
+                    </button>
+                    <button onclick="showInfo()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-full font-medium transition-colors">
+                        Thông tin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Info Modal -->
+    <div id="userInfoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 m-4 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-center">Thông tin cá nhân</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Họ và tên:</label>
+                    <input type="text" id="userName" class="w-full border rounded-lg px-3 py-2" placeholder="Nhập họ tên của bạn">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Lớp:</label>
+                    <select id="userClass" class="w-full border rounded-lg px-3 py-2">
+                        <option value="">Chọn lớp</option>
+                        <option value="9A1">9A1</option>
+                        <option value="9A2">9A2</option>
+                        <option value="9A3">9A3</option>
+                        <option value="9A4">9A4</option>
+                        <option value="9A5">9A5</option>
+                        <option value="9A6">9A6</option>
+                        <option value="9A7">9A7</option>
+                        <option value="9A8">9A8</option>
+                    </select>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="saveUserInfo()" class="flex-1 bg-blue-500 text-white py-2 rounded-lg font-medium">Lưu</button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg font-medium">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="resultsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 m-4 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let answers = [];
+        let userInfo = { name: '', class: '' };
+        let hollandScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+        const questions = [
+            // 10 câu hỏi tương tác
+            { type: 'choice', text: 'Bạn thích làm việc với:', options: ['Máy móc và công cụ', 'Con số và dữ liệu', 'Nghệ thuật và sáng tạo', 'Giúp đỡ người khác'], holland: ['R', 'C', 'A', 'S'] },
+            { type: 'choice', text: 'Môi trường làm việc lý tưởng của bạn là:', options: ['Xưởng sản xuất', 'Phòng thí nghiệm', 'Studio nghệ thuật', 'Văn phòng'], holland: ['R', 'I', 'A', 'E'] },
+            { type: 'choice', text: 'Bạn cảm thấy hứng thú nhất khi:', options: ['Sửa chữa đồ vật', 'Giải quyết bài toán', 'Vẽ tranh/thiết kế', 'Tổ chức sự kiện'], holland: ['R', 'I', 'A', 'E'] },
+            { type: 'choice', text: 'Kỹ năng mạnh nhất của bạn là:', options: ['Khéo léo với tay', 'Tư duy logic', 'Sáng tạo nghệ thuật', 'Giao tiếp'], holland: ['R', 'I', 'A', 'S'] },
+            { type: 'choice', text: 'Bạn thích đọc về:', options: ['Công nghệ mới', 'Khoa học', 'Nghệ thuật', 'Tâm lý học'], holland: ['R', 'I', 'A', 'S'] },
+            { type: 'choice', text: 'Trong nhóm, bạn thường:', options: ['Làm việc thực tế', 'Phân tích vấn đề', 'Đưa ra ý tưởng', 'Lãnh đạo nhóm'], holland: ['R', 'I', 'A', 'E'] },
+            { type: 'choice', text: 'Bạn muốn tạo ra:', options: ['Sản phẩm hữu ích', 'Phát minh khoa học', 'Tác phẩm nghệ thuật', 'Dịch vụ tốt'], holland: ['R', 'I', 'A', 'S'] },
+            { type: 'choice', text: 'Hoạt động yêu thích trong thời gian rảnh:', options: ['Lắp ráp đồ chơi', 'Đọc sách khoa học', 'Vẽ/chụp ảnh', 'Chơi thể thao nhóm'], holland: ['R', 'I', 'A', 'S'] },
+            { type: 'choice', text: 'Bạn học tốt nhất qua:', options: ['Thực hành', 'Nghiên cứu', 'Sáng tạo', 'Thảo luận'], holland: ['R', 'I', 'A', 'S'] },
+            { type: 'choice', text: 'Mục tiêu nghề nghiệp của bạn:', options: ['Tạo ra sản phẩm', 'Khám phá tri thức', 'Biểu đạt cảm xúc', 'Phục vụ cộng đồng'], holland: ['R', 'I', 'A', 'S'] },
+
+            // 10 câu hỏi điền vào chỗ trống
+            { type: 'fill', text: 'Tôi cảm thấy hạnh phúc nhất khi làm việc với ___', placeholder: 'máy móc/con người/ý tưởng...', holland: 'mixed' },
+            { type: 'fill', text: 'Môn học yêu thích của tôi là ___ vì ___', placeholder: 'toán/văn/lý/hóa...', holland: 'mixed' },
+            { type: 'fill', text: 'Khi gặp vấn đề, tôi thường ___ để giải quyết', placeholder: 'suy nghĩ/hỏi bạn/thử nghiệm...', holland: 'mixed' },
+            { type: 'fill', text: 'Tôi muốn trở thành ___ trong tương lai', placeholder: 'kỹ sư/bác sĩ/nghệ sĩ...', holland: 'mixed' },
+            { type: 'fill', text: 'Điều tôi thích nhất ở công nghệ là ___', placeholder: 'sự tiện lợi/sáng tạo/kết nối...', holland: 'mixed' },
+            { type: 'fill', text: 'Tôi học tốt nhất khi ___', placeholder: 'yên tĩnh/có nhạc/cùng bạn...', holland: 'mixed' },
+            { type: 'fill', text: 'Sở thích của tôi trong thời gian rảnh là ___', placeholder: 'đọc sách/chơi game/thể thao...', holland: 'mixed' },
+            { type: 'fill', text: 'Tôi cảm thấy tự tin nhất khi ___', placeholder: 'thuyết trình/làm bài/sáng tạo...', holland: 'mixed' },
+            { type: 'fill', text: 'Công việc lý tưởng của tôi là ___', placeholder: 'trong văn phòng/ngoài trời/từ xa...', holland: 'mixed' },
+            { type: 'fill', text: 'Tôi muốn đóng góp cho xã hội bằng cách ___', placeholder: 'giáo dục/y tế/công nghệ...', holland: 'mixed' },
+
+            // 10 câu hỏi tự cập nhật theo Holland
+            { type: 'scale', text: 'Tôi thích làm việc với tay và công cụ', holland: 'R' },
+            { type: 'scale', text: 'Tôi thích nghiên cứu và khám phá', holland: 'I' },
+            { type: 'scale', text: 'Tôi thích sáng tạo và nghệ thuật', holland: 'A' },
+            { type: 'scale', text: 'Tôi thích giúp đỡ và chăm sóc người khác', holland: 'S' },
+            { type: 'scale', text: 'Tôi thích lãnh đạo và thuyết phục', holland: 'E' },
+            { type: 'scale', text: 'Tôi thích tổ chức và quản lý dữ liệu', holland: 'C' },
+            { type: 'scale', text: 'Tôi thích giải quyết vấn đề kỹ thuật', holland: 'R' },
+            { type: 'scale', text: 'Tôi thích phân tích và tư duy logic', holland: 'I' },
+            { type: 'scale', text: 'Tôi thích biểu đạt cảm xúc qua nghệ thuật', holland: 'A' },
+            { type: 'scale', text: 'Tôi thích làm việc trong môi trường có tổ chức', holland: 'C' }
+        ];
+
+        const careerData = {
+            R: {
+                name: 'Thực tế (Realistic)',
+                careers: ['Kỹ sư cơ khí', 'Thợ điện', 'Lập trình viên', 'Kiến trúc sư'],
+                salary: '15-50 triệu/tháng',
+                training: 'Đại học Kỹ thuật, Cao đẳng nghề',
+                cost: '20-100 triệu/khóa học'
+            },
+            I: {
+                name: 'Nghiên cứu (Investigative)',
+                careers: ['Bác sĩ', 'Nhà khoa học', 'Dược sĩ', 'Nhà nghiên cứu AI'],
+                salary: '20-80 triệu/tháng',
+                training: 'Đại học Y, Khoa học Tự nhiên',
+                cost: '30-200 triệu/khóa học'
+            },
+            A: {
+                name: 'Nghệ thuật (Artistic)',
+                careers: ['Nhà thiết kế', 'Nghệ sĩ', 'Nhà văn', 'Đạo diễn'],
+                salary: '10-60 triệu/tháng',
+                training: 'Đại học Mỹ thuật, Âm nhạc',
+                cost: '25-120 triệu/khóa học'
+            },
+            S: {
+                name: 'Xã hội (Social)',
+                careers: ['Giáo viên', 'Tư vấn viên', 'Nhân viên xã hội', 'Bác sĩ tâm lý'],
+                salary: '12-45 triệu/tháng',
+                training: 'Đại học Sư phạm, Tâm lý học',
+                cost: '20-80 triệu/khóa học'
+            },
+            E: {
+                name: 'Doanh nghiệp (Enterprising)',
+                careers: ['Quản lý doanh nghiệp', 'Nhà marketing', 'Luật sư', 'Chính trị gia'],
+                salary: '18-100 triệu/tháng',
+                training: 'Đại học Kinh tế, Luật',
+                cost: '25-150 triệu/khóa học'
+            },
+            C: {
+                name: 'Quy ước (Conventional)',
+                careers: ['Kế toán', 'Thư ký', 'Nhân viên ngân hàng', 'Quản trị dữ liệu'],
+                salary: '10-40 triệu/tháng',
+                training: 'Đại học Kinh tế, Cao đẳng',
+                cost: '15-80 triệu/khóa học'
+            }
+        };
+
+        function addMessage(text, isBot = true, isTyping = false) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-bubble flex items-start space-x-3';
+            
+            if (isBot) {
+                messageDiv.innerHTML = `
+                    <div class="bot-avatar w-8 h-8 rounded-full flex items-center justify-center text-sm">🤖</div>
+                    <div class="bg-blue-100 rounded-2xl p-3 max-w-xs ${isTyping ? 'typing-indicator' : ''}">
+                        <p class="text-sm">${text}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="ml-auto bg-blue-500 text-white rounded-2xl p-3 max-w-xs">
+                        <p class="text-sm">${text}</p>
+                    </div>
+                `;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showInfo() {
+            document.getElementById('userInfoModal').classList.remove('hidden');
+            document.getElementById('userInfoModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('userInfoModal').classList.add('hidden');
+            document.getElementById('userInfoModal').classList.remove('flex');
+            document.getElementById('resultsModal').classList.add('hidden');
+            document.getElementById('resultsModal').classList.remove('flex');
+        }
+
+        function saveUserInfo() {
+            const name = document.getElementById('userName').value;
+            const userClass = document.getElementById('userClass').value;
+            
+            if (name && userClass) {
+                userInfo = { name, class: userClass };
+                closeModal();
+                addMessage(`Xin chào ${name} lớp ${userClass}! Thông tin đã được lưu. 😊`);
+            } else {
+                alert('Vui lòng điền đầy đủ thông tin!');
+            }
+        }
+
+        function startSurvey() {
+            if (!userInfo.name) {
+                showInfo();
+                return;
+            }
+            
+            currentQuestion = 0;
+            answers = [];
+            hollandScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+            
+            addMessage('Tuyệt vời! Chúng ta sẽ bắt đầu với 30 câu hỏi thú vị. Hãy trả lời thật lòng nhé! 🚀');
+            
+            setTimeout(() => {
+                showQuestion();
+            }, 1000);
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResults();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            const questionNum = currentQuestion + 1;
+            
+            addMessage(`Câu ${questionNum}/30: ${question.text}`, true);
+            
+            const inputArea = document.getElementById('inputArea');
+            
+            if (question.type === 'choice') {
+                inputArea.innerHTML = `
+                    <div class="border-t p-4">
+                        <div class="grid grid-cols-1 gap-2">
+                            ${question.options.map((option, index) => 
+                                `<button onclick="selectAnswer(${index})" class="bg-gray-100 hover:bg-blue-100 text-left p-3 rounded-lg transition-colors">
+                                    ${String.fromCharCode(65 + index)}. ${option}
+                                </button>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (question.type === 'fill') {
+                inputArea.innerHTML = `
+                    <div class="border-t p-4">
+                        <input type="text" id="fillAnswer" placeholder="${question.placeholder}" 
+                               class="w-full border rounded-lg px-3 py-2 mb-2">
+                        <button onclick="submitFillAnswer()" class="bg-blue-500 text-white px-4 py-2 rounded-lg">
+                            Gửi câu trả lời
+                        </button>
+                    </div>
+                `;
+            } else if (question.type === 'scale') {
+                inputArea.innerHTML = `
+                    <div class="border-t p-4">
+                        <p class="text-sm mb-3">Mức độ đồng ý (1 = Hoàn toàn không đồng ý, 5 = Hoàn toàn đồng ý)</p>
+                        <div class="flex justify-between mb-2">
+                            ${[1,2,3,4,5].map(num => 
+                                `<button onclick="selectScale(${num})" class="w-12 h-12 border-2 rounded-full hover:bg-blue-100 transition-colors">
+                                    ${num}
+                                </button>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function selectAnswer(answerIndex) {
+            const question = questions[currentQuestion];
+            answers.push(answerIndex);
+            
+            // Cập nhật điểm Holland
+            if (question.holland && question.holland[answerIndex]) {
+                hollandScores[question.holland[answerIndex]]++;
+            }
+            
+            addMessage(question.options[answerIndex], false);
+            
+            currentQuestion++;
+            setTimeout(showQuestion, 500);
+        }
+
+        function submitFillAnswer() {
+            const answer = document.getElementById('fillAnswer').value;
+            if (answer.trim()) {
+                answers.push(answer);
+                addMessage(answer, false);
+                
+                // Phân tích câu trả lời và cập nhật điểm Holland
+                analyzeFillAnswer(answer);
+                
+                currentQuestion++;
+                setTimeout(showQuestion, 500);
+            }
+        }
+
+        function selectScale(scale) {
+            const question = questions[currentQuestion];
+            answers.push(scale);
+            
+            // Cập nhật điểm Holland dựa trên thang điểm
+            if (question.holland) {
+                hollandScores[question.holland] += scale;
+            }
+            
+            addMessage(`Mức độ: ${scale}/5`, false);
+            
+            currentQuestion++;
+            setTimeout(showQuestion, 500);
+        }
+
+        function analyzeFillAnswer(answer) {
+            const keywords = {
+                R: ['máy', 'công cụ', 'kỹ thuật', 'sửa chữa', 'xây dựng', 'lắp ráp'],
+                I: ['nghiên cứu', 'khoa học', 'phân tích', 'thí nghiệm', 'khám phá'],
+                A: ['nghệ thuật', 'sáng tạo', 'thiết kế', 'vẽ', 'âm nhạc', 'văn học'],
+                S: ['giúp đỡ', 'chăm sóc', 'giáo dục', 'tư vấn', 'hỗ trợ'],
+                E: ['lãnh đạo', 'quản lý', 'kinh doanh', 'thuyết phục', 'tổ chức'],
+                C: ['tổ chức', 'quản lý', 'kế toán', 'dữ liệu', 'hệ thống']
+            };
+            
+            for (let type in keywords) {
+                for (let keyword of keywords[type]) {
+                    if (answer.toLowerCase().includes(keyword)) {
+                        hollandScores[type] += 2;
+                    }
+                }
+            }
+        }
+
+        function showResults() {
+            addMessage('🎉 Tuyệt vời! Bạn đã hoàn thành khảo sát. Đang phân tích kết quả...', true, true);
+            
+            setTimeout(() => {
+                const topTypes = Object.entries(hollandScores)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 2);
+                
+                const primaryType = topTypes[0][0];
+                const secondaryType = topTypes[1][0];
+                
+                const resultsHTML = `
+                    <div id="resultContent">
+                        <div class="text-center mb-6">
+                            <h2 class="text-2xl font-bold text-blue-600 mb-2">🎯 Kết quả định hướng nghề nghiệp</h2>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="font-semibold">Học sinh: ${userInfo.name}</p>
+                                <p class="text-sm text-gray-600">Lớp: ${userInfo.class} - THCS Nguyễn Văn Trỗi</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                                <h3 class="font-bold text-green-800 mb-2">🏆 Kiểu tính cách chính</h3>
+                                <p class="text-lg font-semibold">${careerData[primaryType].name}</p>
+                                <p class="text-sm text-gray-600 mt-1">Điểm: ${hollandScores[primaryType]}</p>
+                            </div>
+                            
+                            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                                <h3 class="font-bold text-blue-800 mb-2">🥈 Kiểu tính cách phụ</h3>
+                                <p class="text-lg font-semibold">${careerData[secondaryType].name}</p>
+                                <p class="text-sm text-gray-600 mt-1">Điểm: ${hollandScores[secondaryType]}</p>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h3 class="font-bold text-purple-800 mb-3">💼 Nghề nghiệp phù hợp</h3>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${careerData[primaryType].careers.map(career => 
+                                        `<span class="bg-white px-3 py-1 rounded-full text-sm">${career}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="bg-yellow-50 p-4 rounded-lg">
+                                <h3 class="font-bold text-yellow-800 mb-3">💰 Thông tin thị trường lao động</h3>
+                                <p><strong>Mức lương:</strong> ${careerData[primaryType].salary}</p>
+                                <p><strong>Đào tạo:</strong> ${careerData[primaryType].training}</p>
+                                <p><strong>Chi phí học:</strong> ${careerData[primaryType].cost}</p>
+                            </div>
+                            
+                            <div class="bg-orange-50 p-4 rounded-lg">
+                                <h3 class="font-bold text-orange-800 mb-3">🎯 Lộ trình phát triển</h3>
+                                <ol class="list-decimal list-inside space-y-1 text-sm">
+                                    <li>Tập trung học tốt các môn liên quan</li>
+                                    <li>Tham gia các hoạt động ngoại khóa phù hợp</li>
+                                    <li>Tìm hiểu về các trường đại học/cao đẳng</li>
+                                    <li>Thực tập và trải nghiệm thực tế</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="text-center space-y-2">
+                                <button onclick="downloadResult()" class="bg-green-500 text-white px-6 py-2 rounded-lg font-medium">
+                                    📥 Tải kết quả (PNG)
+                                </button>
+                                <button onclick="closeModal()" class="bg-gray-500 text-white px-6 py-2 rounded-lg font-medium ml-2">
+                                    Đóng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('resultsContent').innerHTML = resultsHTML;
+                document.getElementById('resultsModal').classList.remove('hidden');
+                document.getElementById('resultsModal').classList.add('flex');
+                
+                // Reset input area
+                document.getElementById('inputArea').innerHTML = `
+                    <div class="border-t p-4">
+                        <div class="flex space-x-2">
+                            <button onclick="startSurvey()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                                Làm lại khảo sát
+                            </button>
+                            <button onclick="showInfo()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-full font-medium transition-colors">
+                                Thông tin
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function downloadResult() {
+            const element = document.getElementById('resultContent');
+            html2canvas(element, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `KetQua_HuongNghiep_${userInfo.name}_${userInfo.class}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        // Initialize
+        window.onload = function() {
+            addMessage('Chào mừng bạn đến với AI Career Guidance! 🎓✨');
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9807683206f9a904',t:'MTc1ODA5OTU2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
